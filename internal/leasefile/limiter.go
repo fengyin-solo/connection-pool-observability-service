@@ -27,8 +27,12 @@ func (l *Limiter) Open() (*Handle, error) {
 
 func (h *Handle) Complete() { h.complete = true }
 
+// Close releases the limiter token back to the pool. It must release the
+// token regardless of whether Complete was called: a handle opened against a
+// bad address never reaches Complete, but it still consumed a token and must
+// give it back so failed probes don't leak handles and exhaust the limiter.
 func (h *Handle) Close() {
-	if h.closed || !h.complete {
+	if h.closed {
 		return
 	}
 	h.closed = true
