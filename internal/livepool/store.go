@@ -18,5 +18,9 @@ func (s *Store) Set(id, state string) {
 func (s *Store) Snapshot() map[string]string {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return s.items
+	cp := make(map[string]string, len(s.items))
+	for k, v := range s.items {
+		cp[k] = v
+	}
+	return cp
 }
